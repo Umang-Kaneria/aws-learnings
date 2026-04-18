@@ -8,23 +8,58 @@ Description: >
 # More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
 Globals:
   Function:
-    Timeout: 3
+    Timeout: 10
+    MemorySize: 128
 
 Resources:
-  HelloWorldFunction:
-    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+  ApiFunction:
+    Type: AWS::Serverless::Function
     Properties:
-      CodeUri: hello-world/
-      Handler: app.lambdaHandler
-      Runtime: nodejs24.x
-      Architectures:
-        - x86_64
+      CodeUri: .
+      Handler: src/handlers/app.handler
+      Runtime: nodejs20.x
       Events:
         HelloWorld:
-          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+          Type: Api
           Properties:
             Path: /hello
             Method: get
+  # HealthFunction:
+  #   Type: AWS::Serverless::Function
+  #   Properties:
+  #     CodeUri: .
+  #     Handler: src/handlers/health.handler
+  #     Runtime: nodejs20.x
+  #     Events:
+  #       GetHealth: 
+  #         Type: Api
+  #         Properties:
+  #           Path: /health
+  #           Method: get
+  # CreateNotesFunction:
+  #   Type: AWS::Serverless::Function
+  #   Properties:
+  #     CodeUri: .
+  #     Handler: src/handlers/createNote.handler
+  #     Runtime: nodejs20.x
+  #     Events:
+  #       CreateNote:
+  #         Type: Api
+  #         Properties:
+  #           Path: /notes
+  #           Method: post
+  # GetNotesFunction:
+  #   Type: AWS::Serverless::Function
+  #   Properties:
+  #     CodeUri: .
+  #     Handler: src/handlers/getNote.handler
+  #     Runtime: nodejs20.x
+  #     Events:
+  #       GetNote:
+  #         Type: Api
+  #         Properties:
+  #           Path: /notes/{id}
+  #           Method: get
 
 Outputs:
   # ServerlessRestApi is an implicit API created out of Events key under Serverless::Function
@@ -33,9 +68,9 @@ Outputs:
   HelloWorldApi:
     Description: "API Gateway endpoint URL for Prod stage for Hello World function"
     Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/hello/"
-  HelloWorldFunction:
+  ApiFunction:
     Description: "Hello World Lambda Function ARN"
-    Value: !GetAtt HelloWorldFunction.Arn
-  HelloWorldFunctionIamRole:
+    Value: !GetAtt ApiFunction.Arn
+  ApiFunctionIamRole:
     Description: "Implicit IAM Role created for Hello World function"
-    Value: !GetAtt HelloWorldFunctionRole.Arn
+    Value: !GetAtt ApiFunctionRole.Arn

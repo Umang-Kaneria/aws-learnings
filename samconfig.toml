@@ -3,7 +3,8 @@
 version = 0.1
 
 [default.global.parameters]
-stack_name = "aws_learnings"
+stack_name = "aws-learnings"
+region = "ap-south-1"
 
 [default.build.parameters]
 cached = true
@@ -16,6 +17,8 @@ lint = true
 capabilities = "CAPABILITY_IAM"
 confirm_changeset = true
 resolve_s3 = true
+s3_prefix = "aws-learnings"
+image_repositories = []
 
 [default.package.parameters]
 resolve_s3 = true
