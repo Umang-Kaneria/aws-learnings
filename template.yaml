@@ -12,65 +12,78 @@ Globals:
     MemorySize: 128
 
 Resources:
-  ApiFunction:
+  # ApiFunction:
+  #   Type: AWS::Serverless::Function
+  #   Properties:
+  #     CodeUri: .
+  #     Handler: src/handlers/app.handler
+  #     Runtime: nodejs20.x
+  #     Events:
+  #       HelloWorld:
+  #         Type: Api
+  #         Properties:
+  #           Path: /hello
+  #           Method: get
+  HealthFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: .
-      Handler: src/handlers/app.handler
+      Handler: src/handlers/health.handler
       Runtime: nodejs20.x
       Events:
-        HelloWorld:
+        GetHealth: 
           Type: Api
           Properties:
-            Path: /hello
+            Path: /health
             Method: get
-  # HealthFunction:
-  #   Type: AWS::Serverless::Function
-  #   Properties:
-  #     CodeUri: .
-  #     Handler: src/handlers/health.handler
-  #     Runtime: nodejs20.x
-  #     Events:
-  #       GetHealth: 
-  #         Type: Api
-  #         Properties:
-  #           Path: /health
-  #           Method: get
-  # CreateNotesFunction:
-  #   Type: AWS::Serverless::Function
-  #   Properties:
-  #     CodeUri: .
-  #     Handler: src/handlers/createNote.handler
-  #     Runtime: nodejs20.x
-  #     Events:
-  #       CreateNote:
-  #         Type: Api
-  #         Properties:
-  #           Path: /notes
-  #           Method: post
-  # GetNotesFunction:
-  #   Type: AWS::Serverless::Function
-  #   Properties:
-  #     CodeUri: .
-  #     Handler: src/handlers/getNote.handler
-  #     Runtime: nodejs20.x
-  #     Events:
-  #       GetNote:
-  #         Type: Api
-  #         Properties:
-  #           Path: /notes/{id}
-  #           Method: get
+  CreateNotesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/createNote.handler
+      Runtime: nodejs20.x
+      Events:
+        CreateNote:
+          Type: Api
+          Properties:
+            Path: /notes
+            Method: post
+      Policies: 
+        - DynamoDBCrudPolicy:
+            TableName: Notes
+  GetNotesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/handlers/getNote.handler
+      Runtime: nodejs20.x
+      Events:
+        GetNote:
+          Type: Api
+          Properties:
+            Path: /notes/{id}
+            Method: get
+      Policies: 
+        - DynamoDBCrudPolicy:
+            TableName: Notes
+  NotesTable:
+    Type: AWS::Serverless::SimpleTable
+    Properties:
+      TableName: Notes
+      PrimaryKey: 
+        Name: id
+        Type: String
 
-Outputs:
+# Outputs:
   # ServerlessRestApi is an implicit API created out of Events key under Serverless::Function
   # Find out more about other implicit resources you can reference within SAM
   # https://github.com/awslabs/serverless-application-model/blob/master/docs/internals/generated_resources.rst#api
-  HelloWorldApi:
-    Description: "API Gateway endpoint URL for Prod stage for Hello World function"
-    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/hello/"
-  ApiFunction:
-    Description: "Hello World Lambda Function ARN"
-    Value: !GetAtt ApiFunction.Arn
-  ApiFunctionIamRole:
-    Description: "Implicit IAM Role created for Hello World function"
-    Value: !GetAtt ApiFunctionRole.Arn
+  # HelloWorldApi:
+  #   Description: "API Gateway endpoint URL for Prod stage for Hello World function"
+  #   Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}/Prod/hello/"
+  # ApiFunction:
+  #   Description: "Hello World Lambda Function ARN"
+  #   Value: !GetAtt ApiFunction.Arn
+  # ApiFunctionIamRole:
+  #   Description: "Implicit IAM Role created for Hello World function"
+  #   Value: !GetAtt ApiFunctionRole.Arn

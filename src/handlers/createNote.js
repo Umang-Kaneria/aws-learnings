@@ -1,3 +1,10 @@
+const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
+const { DynamoDBDocumentClient, PutCommand }  = require('@aws-sdk/lib-dynamodb');
+
+const client = new DynamoDBClient({});
+const ddb = DynamoDBDocumentClient.from(client);
+
+
 exports.handler = async (event) => {
     try {
         const body = JSON.parse(event.body)
@@ -6,7 +13,12 @@ exports.handler = async (event) => {
             title: body.title,
             content: body.content
         }
-        console.log("Created note: ", note)
+        
+        await ddb.send(new PutCommand({
+            TableName: 'Notes',
+            Item: note
+        }))
+
         return {
             statusCode: 201,
             body: JSON.stringify(note)
@@ -15,7 +27,7 @@ exports.handler = async (event) => {
         return {
             statusCode: 400,
             body: JSON.stringify({
-                message: "Invalid request"
+                message: error.message
             })
         }
     }
